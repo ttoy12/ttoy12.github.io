@@ -78,7 +78,8 @@ const projects: Project[] = [
       'Replaces a spreadsheets-and-folders workflow with one app for properties, tenants, leases, rent, maintenance, and documents',
       'Keeps all data on the user’s computer with no cloud account, plus backup and restore',
       'Imports and exports Excel workbooks, and receives documents from a phone over home Wi-Fi via QR code',
-      'Built for and in daily use by a real property manager on Windows'
+      'Built for and in daily use by a real property manager on Windows',
+      'Developed with Claude Code from a written spec, decision log, and milestone plan, with tests and screenshot tooling to check the agent’s work'
     ],
     tags: ['Tauri', 'Rust', 'React', 'TypeScript', 'SQLite', 'Tailwind CSS'],
     links: [],
@@ -115,7 +116,8 @@ const projects: Project[] = [
     bullets: [
       'Lets bowlers organize their bags, track equipment, and record scores and performance stats',
       'Recommends bowling balls with a custom AI suggestion engine',
-      'Equipment catalog powered by bowwwl.com data, used with permission'
+      'Equipment catalog powered by bowwwl.com data, used with permission',
+      'Developed with Claude Code using repo-level agent instructions that require type checks, tests, and linting before a change is done'
     ],
     tags: [
       'Next.js',

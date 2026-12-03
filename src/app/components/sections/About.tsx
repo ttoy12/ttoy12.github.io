@@ -54,6 +54,15 @@ const skillGroups = [
     skills: ['Git', 'Jest', 'Storybook', 'D3.js', 'Figma', 'Jira']
   },
   {
+    label: 'Agentic Coding',
+    skills: [
+      'Claude Code',
+      'Context Engineering',
+      'Spec-Driven Development',
+      'Custom Agent Skills'
+    ]
+  },
+  {
     label: 'Robotics & AI',
     skills: [
       'Teleoperation',
@@ -202,7 +211,7 @@ const About = () => {
         <h2 className='mb-8 text-center text-sm font-semibold uppercase tracking-[0.3em] text-gray-400'>
           Skills
         </h2>
-        <dl className='grid gap-8 sm:grid-cols-2 lg:grid-cols-4'>
+        <dl className='grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'>
           {skillGroups.map(({ label, skills }, index) => (
             <Reveal key={label} delay={index * 100}>
               <dt className='mb-3 text-sm font-semibold uppercase tracking-wider text-accent-300'>
