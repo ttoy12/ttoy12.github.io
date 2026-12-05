@@ -1,8 +1,10 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import Image from 'next/image'
 import {
   FaCalendarAlt,
+  FaChevronLeft,
+  FaChevronRight,
   FaExternalLinkAlt,
   FaGithub,
   FaImages,
@@ -111,8 +113,8 @@ const projects: Project[] = [
     subtitle: 'Bowling arsenal manager',
     dates: 'Apr 2026 – Present',
     context: personal,
-    imageSrc: '/strikestack.jpg',
-    imageAlt: 'StrikeStack arsenal page',
+    imageSrc: '/StrikeStack/dashboard.jpg',
+    imageAlt: 'StrikeStack dashboard with a demo bowler’s latest session',
     bullets: [
       'Lets bowlers organize their bags, track equipment, and record scores and performance stats',
       'Recommends bowling balls with a custom AI suggestion engine',
@@ -128,7 +130,35 @@ const projects: Project[] = [
       'Gemini',
       'Vitest'
     ],
-    links: [live('https://www.strikestackbowling.com/')]
+    links: [live('https://www.strikestackbowling.com/')],
+    screenshots: [
+      {
+        src: '/StrikeStack/dashboard.jpg',
+        caption:
+          'Dashboard: average trend, last session, milestones, and ball averages'
+      },
+      {
+        src: '/StrikeStack/arsenal.jpg',
+        caption: 'Arsenal: owned balls organized into bags'
+      },
+      {
+        src: '/StrikeStack/stats.jpg',
+        caption: 'Analytics: strike, spare, and single-pin conversion stats'
+      },
+      {
+        src: '/StrikeStack/logger.jpg',
+        caption:
+          'Score tracker: sessions with per-game scores and the ball used'
+      },
+      {
+        src: '/StrikeStack/suggest.jpg',
+        caption: 'Suggestions: build a 3-ball lineup or find similar balls'
+      },
+      {
+        src: '/StrikeStack/library.jpg',
+        caption: 'Equipment library: searchable catalog of 2,700+ balls'
+      }
+    ]
   },
   {
     title: 'Link2Me',
@@ -225,33 +255,129 @@ const projects: Project[] = [
 const primaryLink = (project: Project): CardLink | undefined =>
   project.links.find(link => link.label === 'Live site') ?? project.links[0]
 
+// Card header image. With screenshots it becomes a carousel: arrows (shown on hover/focus, always on touch),
+// dots, and swipe. Its controls sit above the card's stretched link, so clicking the image itself still opens the project.
+const ProjectMedia = ({
+  project,
+  slide,
+  onSlideChange
+}: {
+  project: Project
+  slide: number
+  onSlideChange: (index: number) => void
+}) => {
+  const touchStartX = useRef<number | null>(null)
+  const slides: LightboxItem[] = project.screenshots?.length
+    ? project.screenshots
+    : [{ src: project.imageSrc, caption: project.imageAlt }]
+  const several = slides.length > 1
+  const step = (delta: number) =>
+    onSlideChange((slide + delta + slides.length) % slides.length)
+
+  const arrowClassName =
+    'absolute top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white opacity-100 transition hover:bg-black/80 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-300 group-hover/media:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:opacity-0'
+
+  return (
+    <div
+      className='group/media relative -mx-6 -mt-6 mb-5 h-60 overflow-hidden border-b border-gray-200 bg-gray-800'
+      {...(several && {
+        role: 'region',
+        'aria-roledescription': 'carousel',
+        'aria-label': `${project.title} screenshots`,
+        onTouchStart: (e: React.TouchEvent) => {
+          touchStartX.current = e.touches[0].clientX
+        },
+        onTouchEnd: (e: React.TouchEvent) => {
+          if (touchStartX.current === null) return
+          const dx = e.changedTouches[0].clientX - touchStartX.current
+          touchStartX.current = null
+          if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1)
+        }
+      })}
+    >
+      <div
+        className='flex h-full transition-transform duration-500 ease-out motion-reduce:transition-none'
+        style={{ transform: `translateX(-${slide * 100}%)` }}
+      >
+        {slides.map((item, index) => (
+          <div
+            key={item.src}
+            className='relative h-full w-full shrink-0 overflow-hidden'
+            aria-hidden={index !== slide}
+            {...(several && {
+              role: 'group',
+              'aria-roledescription': 'slide',
+              'aria-label': `${index + 1} of ${slides.length}`
+            })}
+          >
+            {/* Blurred, zoomed copy fills the frame so non-matching aspect ratios don't leave empty bars */}
+            <Image
+              src={item.src}
+              alt=''
+              aria-hidden='true'
+              fill
+              sizes='200px'
+              className='scale-125 object-cover opacity-80 blur-2xl'
+            />
+            <Image
+              src={item.src}
+              alt={index === 0 ? project.imageAlt : item.caption}
+              fill
+              sizes='(min-width: 768px) 50vw, 100vw'
+              className='object-contain p-4 drop-shadow-2xl transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100'
+            />
+          </div>
+        ))}
+      </div>
+
+      {several && (
+        <>
+          <button
+            type='button'
+            onClick={() => step(-1)}
+            className={`${arrowClassName} left-3`}
+            aria-label='Previous screenshot'
+          >
+            <FaChevronLeft aria-hidden='true' />
+          </button>
+          <button
+            type='button'
+            onClick={() => step(1)}
+            className={`${arrowClassName} right-3`}
+            aria-label='Next screenshot'
+          >
+            <FaChevronRight aria-hidden='true' />
+          </button>
+          <div className='absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/40 px-2 py-1.5'>
+            {slides.map((item, index) => (
+              <button
+                key={item.src}
+                type='button'
+                onClick={() => onSlideChange(index)}
+                className={`h-2 rounded-full transition-all motion-reduce:transition-none ${index === slide ? 'w-5 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'}`}
+                aria-label={`Show screenshot ${index + 1}: ${item.caption}`}
+                aria-current={index === slide}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
 const ProjectCard = ({ project }: { project: Project }) => {
   const primary = primaryLink(project)
   const screenshots = project.screenshots ?? []
   const [screenshotIndex, setScreenshotIndex] = useState<number | null>(null)
+  // Carousel position; the lightbox opens on whichever screenshot is showing
+  const [slide, setSlide] = useState(0)
   const clickable = Boolean(primary) || screenshots.length > 0
   return (
     <article
       className={`${cardClassName} relative overflow-hidden ${clickable ? 'group transition duration-300 focus-within:ring-2 focus-within:ring-accent-500 hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:translate-y-0' : ''}`}
     >
-      <div className='relative -mx-6 -mt-6 mb-5 h-60 overflow-hidden border-b border-gray-200 bg-gray-800'>
-        {/* Blurred, zoomed copy fills the frame so non-matching aspect ratios don't leave empty bars */}
-        <Image
-          src={project.imageSrc}
-          alt=''
-          aria-hidden='true'
-          fill
-          sizes='200px'
-          className='scale-125 object-cover opacity-80 blur-2xl'
-        />
-        <Image
-          src={project.imageSrc}
-          alt={project.imageAlt}
-          fill
-          sizes='(min-width: 768px) 50vw, 100vw'
-          className='object-contain p-4 drop-shadow-2xl transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100'
-        />
-      </div>
+      <ProjectMedia project={project} slide={slide} onSlideChange={setSlide} />
 
       <div className='mb-4'>
         <h3 className='text-xl font-bold text-gray-800 transition-colors group-hover:text-accent-700'>
@@ -269,7 +395,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
           ) : screenshots.length > 0 ? (
             <button
               type='button'
-              onClick={() => setScreenshotIndex(0)}
+              onClick={() => setScreenshotIndex(slide)}
               className='text-left after:absolute after:inset-0 focus:outline-none'
             >
               {project.title}
@@ -294,7 +420,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
         <div className='mt-4'>
           <button
             type='button'
-            onClick={() => setScreenshotIndex(0)}
+            onClick={() => setScreenshotIndex(slide)}
             className='relative z-10 inline-flex items-center gap-2 font-medium text-accent-700 hover:underline'
           >
             <FaImages aria-hidden='true' /> View screenshots (
@@ -306,7 +432,11 @@ const ProjectCard = ({ project }: { project: Project }) => {
       <Lightbox
         items={screenshots}
         index={screenshotIndex}
-        onChange={setScreenshotIndex}
+        onChange={index => {
+          setScreenshotIndex(index)
+          // Leave the carousel on the last screenshot viewed in the lightbox
+          if (index !== null) setSlide(index)
+        }}
       />
     </article>
   )
