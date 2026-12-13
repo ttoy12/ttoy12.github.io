@@ -13,7 +13,7 @@ import {
 import Reveal from '../Reveal'
 import { email, githubUrl, linkedinUrl } from '../../site'
 
-const tagline = 'Humanoid robotics at 1X'
+const tagline = 'Senior Robot Operator at Genesis AI'
 
 const profileLinks = [
   { label: 'GitHub', href: githubUrl, icon: <FaGithub aria-hidden='true' /> },
@@ -131,9 +131,9 @@ const About = () => {
             <p className='mb-4 text-lg text-gray-100'>
               I&apos;m a UC Santa Cruz Computer Science graduate who likes
               building things &mdash; from full-stack web apps with Next.js,
-              TypeScript, and Supabase to hands-on work with humanoid robots at
-              1X, where I collect data and test new software alongside the
-              engineering team.
+              TypeScript, and Supabase to hands-on work with robots at Genesis
+              AI, where I&apos;m a Senior Robot Operator collecting training
+              data and testing new software alongside the engineering team.
             </p>
             <p className='mb-8 text-lg text-gray-100'>
               Outside of tech, I enjoy photography and design &mdash; check out

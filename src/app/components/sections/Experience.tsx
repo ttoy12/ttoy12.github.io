@@ -40,16 +40,26 @@ const groups: RoleGroup[] = [
     heading: 'Robotics & AI',
     roles: [
       {
+        company: 'Genesis AI',
+        title: 'Senior Robot Operator',
+        dates: 'Nov 2026 – Present',
+        location: 'San Carlos, California',
+        logo: '/genesis_logo.png',
+        bullets: [
+          'Onboarding into a senior operator role, with a focus on data quality and operator best practices'
+        ]
+      },
+      {
         company: '1X',
         title: 'Data Collection Operator',
-        dates: 'Apr 2026 – Present',
+        dates: 'Apr 2026 – Oct 2026',
         location: 'San Carlos, California',
         logo: '/1X_logo.png',
         bullets: [
-          'Teleoperate humanoid robots in household environments to collect training data for robot autonomy',
-          'Test new robot OS builds, reporting regressions and behavior issues to engineering',
-          'Execute test plans with engineers and document results to improve robot performance',
-          'Perform segmentation, annotation, and quality assurance on collected data'
+          'Teleoperated humanoid robots in household environments to collect training data for robot autonomy',
+          'Tested new robot OS builds, reporting regressions and behavior issues to engineering',
+          'Executed test plans with engineers and documented results to improve robot performance',
+          'Performed segmentation, annotation, and quality assurance on collected data'
         ]
       },
       {
@@ -192,7 +202,7 @@ const RoleCard = ({ role }: { role: Role }) => (
       </div>
     </div>
 
-    <BulletList bullets={role.bullets} />
+    {role.bullets.length > 0 && <BulletList bullets={role.bullets} />}
 
     {role.preview && (
       <Image
